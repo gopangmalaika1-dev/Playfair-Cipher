@@ -1,0 +1,1675 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CipherX | Playfair Cipher System</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #090d19;
+  --panel: #11182a;
+  --panel2: #18243a;
+  --border: #293650;
+  --text: #edf2ff;
+  --muted: #8997b2;
+  --purple: #9271ff;
+  --cyan: #45d9e9;
+  --green: #54dba4;
+  --red: #ff7185;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, sans-serif;
+}
+
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+
+.navbar {
+  min-height: 75px;
+  padding: 15px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background: #0c1220;
+}
+
+.logo {
+  font: 700 25px 'Space Grotesk';
+  letter-spacing: -1px;
+}
+
+.logo span { color: var(--purple); }
+
+.logo small {
+  display: block;
+  font: 10px Inter;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.nav-status {
+  color: var(--green);
+  font-size: 11px;
+  border: 1px solid #286c5b;
+  border-radius: 30px;
+  padding: 8px 13px;
+}
+
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 50px 25px;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.eyebrow {
+  color: var(--cyan);
+  letter-spacing: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.hero h1 {
+  font: 700 clamp(38px, 6vw, 65px) 'Space Grotesk';
+  letter-spacing: -2px;
+}
+
+.hero h1 span {
+  background: linear-gradient(90deg, var(--purple), var(--cyan));
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.hero p {
+  color: var(--muted);
+  max-width: 650px;
+  margin: 15px auto 0;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+.stat {
+  padding: 17px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font: 700 23px 'Space Grotesk';
+  color: var(--cyan);
+}
+
+.stat small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.workspace {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: #0e1525;
+}
+
+.tab {
+  flex: 1;
+  padding: 19px;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-weight: 700;
+}
+
+.tab.active {
+  color: white;
+  border-bottom-color: var(--purple);
+  background: #151d30;
+}
+
+.content { padding: 27px; }
+
+.section-title {
+  font: 600 21px 'Space Grotesk';
+  margin-bottom: 8px;
+}
+
+.description {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  color: #c8d3e9;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.field { margin-bottom: 19px; }
+
+input, textarea {
+  width: 100%;
+  padding: 15px;
+  background: #0a1120;
+  border: 1px solid var(--border);
+  color: white;
+  border-radius: 9px;
+  outline: none;
+}
+
+input:focus, textarea:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px #9271ff18;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 105px;
+  line-height: 1.6;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #62708b;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 23px;
+}
+
+.btn {
+  padding: 13px 19px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  color: white;
+  background: var(--panel2);
+  font-size: 12px;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--purple);
+}
+
+.btn.primary {
+  background: linear-gradient(110deg, #7959e9, #5267d9);
+  border: none;
+  flex: 1;
+}
+
+.btn.secondary { color: var(--cyan); }
+
+.error {
+  display: none;
+  background: #381a28;
+  border: 1px solid #793448;
+  color: #ffb2c0;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 14px;
+  font-size: 12px;
+}
+
+.error.show { display: block; }
+
+.result {
+  display: none;
+  margin-top: 27px;
+  border-top: 1px solid var(--border);
+  padding-top: 25px;
+}
+
+.result.show { display: block; }
+
+.result-label {
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.output {
+  background: #080e1a;
+  border: 1px solid #34415e;
+  border-radius: 10px;
+  padding: 18px;
+  font: 600 19px 'Space Grotesk';
+  overflow-wrap: anywhere;
+  letter-spacing: 2px;
+  color: var(--green);
+}
+
+.matrix-area {
+  display: grid;
+  grid-template-columns: minmax(200px, 390px) 1fr;
+  gap: 25px;
+  margin-top: 30px;
+  align-items: start;
+}
+
+.matrix-heading {
+  font: 600 17px 'Space Grotesk';
+  margin-bottom: 12px;
+}
+
+.matrix {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  padding: 12px;
+  background: #080e1a;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #18243a;
+  border: 1px solid #2c3b58;
+  border-radius: 7px;
+  font: 700 20px 'Space Grotesk';
+  transition: .2s;
+}
+
+.cell.input-letter {
+  background: var(--purple);
+  color: white;
+  border-color: white;
+  box-shadow: 0 0 15px #9271ff77;
+  transform: scale(1.04);
+}
+
+.cell.output-letter {
+  background: #176078;
+  color: white;
+  border-color: var(--cyan);
+  box-shadow: 0 0 12px #45d9e944;
+}
+
+.legend {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 12px;
+}
+
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 6px;
+  background: var(--purple);
+}
+
+.legend .blue::before { background: #176078; }
+
+.current-info {
+  background: #0c1424;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.current-info h3 {
+  font: 600 17px 'Space Grotesk';
+  margin-bottom: 16px;
+}
+
+.info-line {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.info-line:last-child { border: none; }
+
+.info-line small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-bottom: 7px;
+}
+
+.info-line strong {
+  font: 600 17px 'Space Grotesk';
+  color: var(--cyan);
+}
+
+.rule {
+  margin-top: 16px;
+  padding: 14px;
+  background: #17162b;
+  border-left: 3px solid var(--purple);
+  border-radius: 5px;
+  color: #c2cce2;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.process { margin-top: 30px; }
+
+.process-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.process-heading h3 {
+  font: 600 18px 'Space Grotesk';
+}
+
+.process-heading span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.steps {
+  display: grid;
+  gap: 9px;
+}
+
+.step {
+  width: 100%;
+  text-align: left;
+  background: #0c1424;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 15px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  transition: .2s;
+}
+
+.step:hover { border-color: var(--purple); }
+
+.step.selected {
+  border-color: var(--purple);
+  background: #211b3b;
+  box-shadow: 0 0 12px #9271ff20;
+}
+
+.step-left { min-width: 0; }
+
+.step small {
+  color: var(--muted);
+  font-size: 10px;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.step strong {
+  font: 600 16px 'Space Grotesk';
+}
+
+.step .transform {
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.step .transform small {
+  margin-top: 5px;
+  font-weight: 400;
+}
+
+.step-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.step-nav .btn { min-width: 115px; }
+
+#stepCounter {
+  color: var(--muted);
+  font-size: 12px;
+  flex: 1;
+  text-align: center;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 35px;
+}
+
+.info-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.info-card .number {
+  color: var(--purple);
+  font: 700 23px 'Space Grotesk';
+  margin-bottom: 10px;
+}
+
+.info-card h4 {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.info-card p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+footer {
+  text-align: center;
+  border-top: 1px solid var(--border);
+  padding: 25px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 2;
+}
+
+@media(max-width:700px) {
+  main { padding: 35px 15px; }
+  .content { padding: 18px; }
+  .stats, .info-grid { grid-template-columns: 1fr; }
+  .matrix-area { grid-template-columns: 1fr; }
+  .tab { padding: 15px 5px; font-size: 11px; }
+  .matrix { max-width: 390px; }
+  .step { align-items: flex-start; }
+}
+
+/* ADDED FEATURES */
+.feature-section {
+  margin-top: 28px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 25px;
+}
+.feature-section h2 {
+  font: 600 21px 'Space Grotesk';
+  margin-bottom: 8px;
+}
+.feature-section > p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.feature-card {
+  background: #0c1424;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  min-width: 0;
+}
+.feature-card h3 {
+  font: 600 16px 'Space Grotesk';
+  margin-bottom: 12px;
+}
+.feature-card .hint { margin-bottom: 12px; }
+.feature-card textarea { min-height: 90px; }
+.frequency-list { display: grid; gap: 8px; }
+.frequency-row {
+  display: grid;
+  grid-template-columns: 22px minmax(30px, 1fr) 34px;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  color: #c8d3e9;
+}
+.frequency-track {
+  height: 10px;
+  background: #1b2941;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.frequency-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--purple), var(--cyan));
+  border-radius: 20px;
+  min-width: 2px;
+}
+.history-list { display: grid; gap: 9px; }
+.history-entry {
+  border: 1px solid var(--border);
+  background: #101a2c;
+  padding: 12px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.history-entry strong { color: var(--cyan); font-size: 12px; }
+.history-entry small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin: 5px 0;
+}
+.history-entry p { font-size: 11px; line-height: 1.6; color: #c8d3e9; }
+.brute-results { display: grid; gap: 8px; margin-top: 14px; }
+.brute-result {
+  background: #101a2c;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 11px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.brute-result strong { color: var(--cyan); }
+.feature-note {
+  margin-top: 12px;
+  padding: 12px;
+  background: #17162b;
+  border-left: 3px solid var(--purple);
+  color: #c2cce2;
+  font-size: 11px;
+  line-height: 1.7;
+  border-radius: 5px;
+}
+@media(max-width:700px) {
+  .feature-grid { grid-template-columns: 1fr; }
+  .feature-section { padding: 18px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <div class="logo">CIPHER<span>X</span>
+    <small>CLASSICAL CRYPTOGRAPHY</small>
+  </div>
+  <div class="nav-status">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="eyebrow">INFORMATION SECURITY • CRYPTOGRAPHY</div>
+  <h1>Secure Your <span>Message.</span></h1>
+  <p>
+    Explore the Playfair Cipher, a classical encryption technique
+    that transforms plaintext into ciphertext using a 5×5 key matrix.
+  </p>
+</section>
+
+<div class="stats">
+  <div class="stat">
+    <strong>5 × 5</strong>
+    <small>KEY MATRIX</small>
+  </div>
+  <div class="stat">
+    <strong>25</strong>
+    <small>UNIQUE LETTERS</small>
+  </div>
+  <div class="stat">
+    <strong>02</strong>
+    <small>LETTERS PER PAIR</small>
+  </div>
+</div>
+
+<section class="workspace">
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('encrypt',this)">
+      ENCRYPTION
+    </button>
+    <button class="tab" onclick="switchTab('decrypt',this)">
+      DECRYPTION
+    </button>
+  </div>
+
+  <div class="content">
+
+    <div id="encryptPanel">
+      <h2 class="section-title">Encrypt Your Message</h2>
+      <p class="description">
+        Enter your plaintext and secret keyword. CipherX will
+        generate the matrix, form letter pairs and demonstrate
+        each encryption step.
+      </p>
+
+      <div class="field">
+        <label>PLAINTEXT MESSAGE</label>
+        <textarea id="plainText"
+          placeholder="Enter your message here..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>SECRET KEYWORD</label>
+        <input id="encKey" type="text" placeholder="e.g. MONARCHY">
+        <div class="hint">Letters only. J is combined with I.</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" onclick="runCipher('encrypt')">
+          ⚡ ENCRYPT MESSAGE
+        </button>
+        <button class="btn secondary" onclick="clearAll()">CLEAR</button>
+      </div>
+    </div>
+
+    <div id="decryptPanel" style="display:none">
+      <h2 class="section-title">Decrypt Your Message</h2>
+      <p class="description">
+        Enter your ciphertext and original secret keyword to
+        reverse the Playfair encryption process.
+      </p>
+
+      <div class="field">
+        <label>CIPHERTEXT</label>
+        <textarea id="cipherText"
+          placeholder="Enter encrypted message here..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>SECRET KEYWORD</label>
+        <input id="decKey" type="text"
+          placeholder="Enter the original keyword">
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" onclick="runCipher('decrypt')">
+          🔓 DECRYPT MESSAGE
+        </button>
+        <button class="btn secondary" onclick="clearAll()">CLEAR</button>
+      </div>
+    </div>
+
+    <div id="error" class="error"></div>
+
+    <div id="result" class="result">
+
+      <div class="result-label" id="resultLabel">
+        ENCRYPTION RESULT
+      </div>
+
+      <div class="output" id="output"></div>
+
+      <div class="actions">
+        <button class="btn secondary" onclick="copyResult()">
+          COPY RESULT
+        </button>
+        <button class="btn secondary" onclick="downloadReport()">
+          DOWNLOAD REPORT
+        </button>
+      </div>
+
+      <div class="matrix-area">
+
+        <div>
+          <div class="matrix-heading">Generated Key Matrix</div>
+          <div class="matrix" id="matrix"></div>
+          <div class="legend">
+            <span>Purple: Input letters</span>
+            <span class="blue">Blue: Output letters</span>
+          </div>
+        </div>
+
+        <div class="current-info">
+          <h3 id="currentTitle">Selected Pair</h3>
+
+          <div class="info-line">
+            <small>INPUT PAIR</small>
+            <strong id="inputPair">--</strong>
+          </div>
+
+          <div class="info-line">
+            <small>ENCRYPTION / DECRYPTION RULE</small>
+            <strong id="currentRule">--</strong>
+          </div>
+
+          <div class="info-line">
+            <small>RESULTING PAIR</small>
+            <strong id="outputPair">--</strong>
+          </div>
+
+          <div class="rule" id="ruleDescription">
+            Select a step to see its matrix positions.
+          </div>
+        </div>
+
+      </div>
+
+      <div class="process">
+        <div class="process-heading">
+          <h3>Step-by-Step Process</h3>
+          <span>Click any step to view its matrix</span>
+        </div>
+
+        <div class="steps" id="steps"></div>
+
+        <div class="step-nav">
+          <button class="btn secondary" onclick="previousStep()">
+            ← PREVIOUS
+          </button>
+
+          <span id="stepCounter">Step 0 / 0</span>
+
+          <button class="btn secondary" onclick="nextStep()">
+            NEXT →
+          </button>
+          <button class="btn primary" id="autoPlayBtn" onclick="toggleAutoPlay()">
+            ▶ AUTO PLAY
+          </button>
+        </div>
+        <div class="hint" id="animationStatus">Use Auto Play to watch each pair transform automatically.</div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<section class="feature-section" id="analysisSection">
+  <h2>Cryptanalysis & Operation Center</h2>
+  <p>Explore ciphertext patterns, review previous operations, and simulate how an attacker may test likely keywords against a classical cipher.</p>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h3>01 / Letter Frequency Analysis</h3>
+      <p class="hint">Frequency distribution of the latest encrypted message. This analysis counts each letter in the ciphertext.</p>
+      <div id="frequencySummary" class="hint">Encrypt a message to generate frequency data.</div>
+      <div id="frequencyChart" class="frequency-list"></div>
+    </div>
+
+    <div class="feature-card">
+      <h3>02 / Encryption History</h3>
+      <p class="hint">Previous encryption and decryption results are saved in this browser on this device.</p>
+      <div class="actions" style="margin:0 0 12px">
+        <button class="btn secondary" onclick="renderHistory()">REFRESH HISTORY</button>
+        <button class="btn secondary" onclick="clearHistory()">CLEAR HISTORY</button>
+      </div>
+      <div id="historyList" class="history-list"><div class="hint">No operations saved yet.</div></div>
+    </div>
+
+    <div class="feature-card" style="grid-column:1/-1">
+      <h3>03 / Brute Force Demonstration</h3>
+      <p class="hint">An attacker may try a list of likely keywords, generate a matrix for each one, and decrypt the same ciphertext. Different keys produce different candidate plaintexts.</p>
+      <label for="bruteCipher">CIPHERTEXT TO TEST</label>
+      <textarea id="bruteCipher" placeholder="Enter an even-length ciphertext, or use the latest encrypted result."></textarea>
+      <label for="candidateKeys" style="margin-top:13px">POSSIBLE KEYWORDS (ONE PER LINE)</label>
+      <textarea id="candidateKeys">MONARCHY
+PLAYFAIR
+SECURITY
+KEYWORD
+EXAMPLE</textarea>
+      <div class="actions">
+        <button class="btn primary" onclick="runBruteForce()">TEST CANDIDATE KEYS</button>
+        <button class="btn secondary" onclick="useLatestCipher()">USE LATEST CIPHERTEXT</button>
+      </div>
+      <div id="bruteResults" class="brute-results"></div>
+      <div class="feature-note"><strong>Security lesson:</strong> This is a small dictionary-style demonstration, not a complete search of every possible Playfair key. Playfair is a historical cipher and is not suitable for protecting modern sensitive information. A candidate that looks readable is not automatically proof that its key is correct.</div>
+    </div>
+  </div>
+</section>
+
+<section class="info-grid">
+
+  <div class="info-card">
+    <div class="number">01</div>
+    <h4>Same Row Rule</h4>
+    <p>
+      Each letter is replaced by the letter immediately
+      to its right. Decryption moves left.
+    </p>
+  </div>
+
+  <div class="info-card">
+    <div class="number">02</div>
+    <h4>Same Column Rule</h4>
+    <p>
+      Each letter is replaced by the letter directly
+      below it. Decryption moves up.
+    </p>
+  </div>
+
+  <div class="info-card">
+    <div class="number">03</div>
+    <h4>Rectangle Rule</h4>
+    <p>
+      Each letter is replaced by the letter in the
+      same row but the other letter's column.
+    </p>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  CIPHERX — PLAYFAIR CIPHER SYSTEM<br>
+  Academic Cryptography Project | Educational Demonstration
+</footer>
+
+<script>
+
+// GLOBAL VARIABLES
+
+const ALPHABET = "ABCDEFGHIKLMNOPQRSTUVWXYZ";
+
+let lastReport = "";
+let lastOutput = "";
+let currentMatrix = [];
+let currentSteps = [];
+let currentIndex = 0;
+let currentMode = "encrypt";
+let autoPlayTimer = null;
+let latestCiphertext = "";
+
+
+// CLEAN INPUT
+
+function cleanText(text) {
+  return text.toUpperCase()
+    .replace(/J/g, "I")
+    .replace(/[^A-Z]/g, "");
+}
+
+
+// GENERATE 5x5 MATRIX
+
+function makeMatrix(key) {
+  const cleanedKey = cleanText(key);
+  const letters = [...new Set(cleanedKey + ALPHABET)];
+
+  const matrix = [];
+
+  for (let i = 0; i < 5; i++) {
+    matrix.push(letters.slice(i * 5, i * 5 + 5));
+  }
+
+  return matrix;
+}
+
+
+// FIND LETTER POSITION
+
+function getPosition(matrix, letter) {
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      if (matrix[r][c] === letter) {
+        return [r, c];
+      }
+    }
+  }
+
+  return null;
+}
+
+
+// FORM PLAINTEXT PAIRS
+
+function makePairs(text) {
+  const pairs = [];
+  let i = 0;
+
+  while (i < text.length) {
+
+    const first = text[i];
+    const second = text[i + 1];
+
+    if (!second) {
+      const filler = first === "X" ? "Q" : "X";
+
+      pairs.push({
+        first,
+        second: filler,
+        reason: "Added filler letter"
+      });
+
+      i++;
+    }
+
+    else if (first === second) {
+      const filler = first === "X" ? "Q" : "X";
+
+      pairs.push({
+        first,
+        second: filler,
+        reason: "Repeated letter separated"
+      });
+
+      i++;
+    }
+
+    else {
+      pairs.push({
+        first,
+        second,
+        reason: "Normal letter pair"
+      });
+
+      i += 2;
+    }
+  }
+
+  return pairs;
+}
+
+
+// ENCRYPTION / DECRYPTION RULES
+
+function transformPair(matrix, a, b, mode) {
+
+  const [r1, c1] = getPosition(matrix, a);
+  const [r2, c2] = getPosition(matrix, b);
+
+  let x, y, rule, explanation;
+
+  if (r1 === r2) {
+
+    rule = "Same Row";
+
+    const shift = mode === "encrypt" ? 1 : 4;
+
+    x = matrix[r1][(c1 + shift) % 5];
+    y = matrix[r2][(c2 + shift) % 5];
+
+    explanation = mode === "encrypt"
+      ? "Both letters move one position to the right in the same row."
+      : "Both letters move one position to the left in the same row.";
+  }
+
+  else if (c1 === c2) {
+
+    rule = "Same Column";
+
+    const shift = mode === "encrypt" ? 1 : 4;
+
+    x = matrix[(r1 + shift) % 5][c1];
+    y = matrix[(r2 + shift) % 5][c2];
+
+    explanation = mode === "encrypt"
+      ? "Both letters move one position down in the same column."
+      : "Both letters move one position up in the same column.";
+  }
+
+  else {
+
+    rule = "Rectangle";
+
+    x = matrix[r1][c2];
+    y = matrix[r2][c1];
+
+    explanation =
+      "The letters exchange columns while remaining in their original rows.";
+  }
+
+  return {
+    first: x,
+    second: y,
+    rule,
+    explanation,
+    positions: [[r1, c1], [r2, c2]],
+    resultPositions: [
+      getPosition(matrix, x),
+      getPosition(matrix, y)
+    ]
+  };
+}
+
+
+// DRAW MATRIX WITH HIGHLIGHTING
+
+function renderMatrix(matrix, inputPositions = [], outputPositions = []) {
+
+  const container = document.getElementById("matrix");
+
+  container.innerHTML = "";
+
+  matrix.flat().forEach((letter, index) => {
+
+    const cell = document.createElement("div");
+
+    cell.className = "cell";
+    cell.textContent = letter;
+
+    const isInput = inputPositions.some(
+      p => p[0] * 5 + p[1] === index
+    );
+
+    const isOutput = outputPositions.some(
+      p => p[0] * 5 + p[1] === index
+    );
+
+    if (isInput) {
+      cell.classList.add("input-letter");
+    }
+
+    else if (isOutput) {
+      cell.classList.add("output-letter");
+    }
+
+    container.appendChild(cell);
+
+  });
+}
+
+
+// SELECT A PARTICULAR STEP
+
+function selectStep(index) {
+
+  if (index < 0 || index >= currentSteps.length) return;
+
+  currentIndex = index;
+
+  const step = currentSteps[index];
+
+  // UPDATE MATRIX FOR THIS PARTICULAR PAIR
+
+  renderMatrix(
+    currentMatrix,
+    step.positions,
+    step.resultPositions
+  );
+
+  // UPDATE INFORMATION PANEL
+
+  document.getElementById("currentTitle").textContent =
+    "Step " + (index + 1);
+
+  document.getElementById("inputPair").textContent =
+    step.input;
+
+  document.getElementById("currentRule").textContent =
+    step.rule;
+
+  document.getElementById("outputPair").textContent =
+    step.output;
+
+  document.getElementById("ruleDescription").textContent =
+    step.explanation;
+
+  // HIGHLIGHT THE SELECTED STEP
+
+  document.querySelectorAll(".step").forEach((element, i) => {
+    element.classList.toggle("selected", i === index);
+  });
+
+  // UPDATE COUNTER
+
+  document.getElementById("stepCounter").textContent =
+    `Step ${index + 1} / ${currentSteps.length}`;
+
+}
+
+
+// PREVIOUS AND NEXT BUTTONS
+
+function previousStep() {
+  if (currentIndex > 0) {
+    selectStep(currentIndex - 1);
+  }
+}
+
+function nextStep() {
+  if (currentIndex < currentSteps.length - 1) {
+    selectStep(currentIndex + 1);
+  }
+}
+
+
+// MAIN ENCRYPTION / DECRYPTION FUNCTION
+
+function runCipher(mode) {
+
+  const textInput = document.getElementById(
+    mode === "encrypt" ? "plainText" : "cipherText"
+  ).value;
+
+  const keyInput = document.getElementById(
+    mode === "encrypt" ? "encKey" : "decKey"
+  ).value;
+
+  const message = cleanText(textInput);
+  const key = cleanText(keyInput);
+
+  const error = document.getElementById("error");
+
+  error.classList.remove("show");
+
+  if (!message) {
+    showError("Please enter a valid message containing letters A-Z.");
+    return;
+  }
+
+  if (!key) {
+    showError("Please enter a valid secret keyword.");
+    return;
+  }
+
+  if (mode === "decrypt" && message.length % 2 !== 0) {
+    showError("Ciphertext must contain an even number of letters.");
+    return;
+  }
+
+  stopAutoPlay();
+
+  currentMode = mode;
+
+  // CREATE MATRIX
+
+  const matrix = makeMatrix(key);
+
+  currentMatrix = matrix;
+
+  // GENERATE PAIRS
+
+  let pairs;
+
+  if (mode === "encrypt") {
+    pairs = makePairs(message);
+  }
+
+  else {
+    pairs = [];
+
+    for (let i = 0; i < message.length; i += 2) {
+      pairs.push({
+        first: message[i],
+        second: message[i + 1],
+        reason: "Ciphertext pair"
+      });
+    }
+  }
+
+  let finalResult = "";
+  let report = "";
+
+  report += "CIPHERX - PLAYFAIR CIPHER REPORT\n";
+  report += "Mode: " + mode.toUpperCase() + "\n";
+  report += "Keyword: " + key + "\n";
+  report += "Input: " + message + "\n\n";
+
+  report += "KEY MATRIX:\n";
+  report += matrix.map(row => row.join(" ")).join("\n");
+  report += "\n\nPROCESS:\n";
+
+  // PROCESS EVERY PAIR
+
+  currentSteps = pairs.map((pair, index) => {
+
+    const a = pair.first;
+    const b = pair.second;
+
+    const transformed = transformPair(matrix, a, b, mode);
+
+    const outputPair =
+      transformed.first + transformed.second;
+
+    finalResult += outputPair;
+
+    report +=
+      `${a}${b} → ${outputPair} (${transformed.rule})\n`;
+
+    return {
+      number: index + 1,
+      input: a + b,
+      output: outputPair,
+      reason: pair.reason,
+      rule: transformed.rule,
+      explanation: transformed.explanation,
+      positions: transformed.positions,
+      resultPositions: transformed.resultPositions
+    };
+
+  });
+
+  // DISPLAY RESULT
+
+  lastOutput = finalResult;
+  latestCiphertext = mode === "encrypt" ? finalResult : latestCiphertext;
+
+  report += "\nFinal Result: " + finalResult;
+  lastReport = report;
+
+  saveOperation(mode, message, finalResult);
+  if (mode === "encrypt") {
+    document.getElementById("bruteCipher").value = finalResult;
+    renderFrequency(finalResult);
+  }
+
+  document.getElementById("resultLabel").textContent =
+    mode === "encrypt"
+      ? "ENCRYPTED CIPHERTEXT"
+      : "DECRYPTED PLAINTEXT";
+
+  document.getElementById("output").textContent =
+    finalResult;
+
+  // GENERATE CLICKABLE STEP LIST
+
+  const stepsContainer = document.getElementById("steps");
+
+  stepsContainer.innerHTML = "";
+
+  currentSteps.forEach((step, index) => {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "step";
+
+    button.innerHTML = `
+      <div class="step-left">
+        <small>STEP ${step.number} • ${step.reason}</small>
+        <strong>${step.input}</strong>
+      </div>
+
+      <div class="transform">
+        ${step.output}
+        <small>${step.rule}</small>
+      </div>
+    `;
+
+    // CLICK ANY STEP TO CHANGE MATRIX HIGHLIGHT
+
+    button.addEventListener("click", () => {
+      selectStep(index);
+    });
+
+    stepsContainer.appendChild(button);
+
+  });
+
+  // SHOW RESULT
+
+  document.getElementById("result").classList.add("show");
+
+  // SELECT FIRST STEP INITIALLY
+
+  selectStep(0);
+
+  document.getElementById("result").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+}
+
+
+// ERROR MESSAGE
+
+function showError(message) {
+
+  const error = document.getElementById("error");
+
+  error.textContent = message;
+
+  error.classList.add("show");
+
+}
+
+
+// SWITCH ENCRYPTION / DECRYPTION
+
+function switchTab(mode, button) {
+  stopAutoPlay();
+
+  document.getElementById("encryptPanel").style.display =
+    mode === "encrypt" ? "block" : "none";
+
+  document.getElementById("decryptPanel").style.display =
+    mode === "decrypt" ? "block" : "none";
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  document.getElementById("result").classList.remove("show");
+
+  document.getElementById("error").classList.remove("show");
+
+}
+
+
+// CLEAR ALL FIELDS
+
+function clearAll() {
+
+  ["plainText", "encKey", "cipherText", "decKey"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+
+  document.getElementById("result").classList.remove("show");
+
+  document.getElementById("error").classList.remove("show");
+
+  document.getElementById("matrix").innerHTML = "";
+
+  document.getElementById("steps").innerHTML = "";
+
+  document.getElementById("output").textContent = "";
+
+  currentSteps = [];
+  currentMatrix = [];
+  currentIndex = 0;
+
+  lastReport = "";
+  lastOutput = "";
+
+}
+
+
+// COPY RESULT
+
+function copyResult() {
+
+  if (!lastOutput) return;
+
+  navigator.clipboard.writeText(lastOutput)
+    .then(() => alert("Result copied successfully!"))
+    .catch(() => alert("Copy failed. Please copy manually."));
+
+}
+
+
+// DOWNLOAD REPORT
+
+function downloadReport() {
+
+  if (!lastReport) return;
+
+  const blob = new Blob([lastReport], {
+    type: "text/plain;charset=utf-8"
+  });
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "CipherX_Report.txt";
+
+  link.click();
+
+  URL.revokeObjectURL(url);
+
+}
+
+
+
+// AUTOMATIC STEP ANIMATION
+function toggleAutoPlay() {
+  if (autoPlayTimer) {
+    stopAutoPlay();
+    return;
+  }
+  if (!currentSteps.length) return;
+  if (currentIndex >= currentSteps.length - 1) selectStep(0);
+
+  const button = document.getElementById("autoPlayBtn");
+  const status = document.getElementById("animationStatus");
+  button.textContent = "Ⅱ PAUSE";
+  status.textContent = "Animation is running. Each pair is being processed automatically.";
+
+  autoPlayTimer = setInterval(() => {
+    if (currentIndex < currentSteps.length - 1) {
+      selectStep(currentIndex + 1);
+    } else {
+      stopAutoPlay();
+      status.textContent = "Animation completed. All pairs have been processed.";
+    }
+  }, 1100);
+}
+
+function stopAutoPlay() {
+  if (autoPlayTimer) {
+    clearInterval(autoPlayTimer);
+    autoPlayTimer = null;
+  }
+  const button = document.getElementById("autoPlayBtn");
+  if (button) button.textContent = "▶ AUTO PLAY";
+  const status = document.getElementById("animationStatus");
+  if (status && currentSteps.length) status.textContent = "Animation paused. Use Previous, Next, or Auto Play.";
+}
+
+// LETTER FREQUENCY ANALYSIS
+function renderFrequency(ciphertext) {
+  const counts = {};
+  for (const letter of ALPHABET) counts[letter] = 0;
+  for (const letter of cleanText(ciphertext)) counts[letter]++;
+
+  const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
+  const max = Math.max(1, ...Object.values(counts));
+  const sorted = Object.entries(counts)
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1]);
+
+  document.getElementById("frequencySummary").textContent =
+    `Total letters: ${total} | Unique letters: ${sorted.length}`;
+
+  const chart = document.getElementById("frequencyChart");
+  chart.innerHTML = "";
+
+  if (!total) {
+    chart.innerHTML = '<div class="hint">No letters available for analysis.</div>';
+    return;
+  }
+
+  sorted.forEach(([letter, count]) => {
+    const row = document.createElement("div");
+    row.className = "frequency-row";
+    const percent = ((count / total) * 100).toFixed(1);
+    row.innerHTML = `
+      <strong>${letter}</strong>
+      <div class="frequency-track"><div class="frequency-fill" style="width:${(count / max) * 100}%"></div></div>
+      <span>${percent}%</span>`;
+    chart.appendChild(row);
+  });
+}
+
+// ENCRYPTION / DECRYPTION HISTORY
+function saveOperation(mode, input, output) {
+  const key = "cipherXHistory";
+  let history = [];
+  try {
+    history = JSON.parse(localStorage.getItem(key) || "[]");
+    if (!Array.isArray(history)) history = [];
+  } catch (error) {
+    history = [];
+  }
+
+  history.unshift({
+    mode,
+    input,
+    output,
+    date: new Date().toLocaleString()
+  });
+
+  history = history.slice(0, 20);
+  try {
+    localStorage.setItem(key, JSON.stringify(history));
+  } catch (error) {
+    console.warn("History could not be saved in this browser.", error);
+  }
+  renderHistory();
+}
+
+function renderHistory() {
+  const container = document.getElementById("historyList");
+  let history = [];
+  try {
+    history = JSON.parse(localStorage.getItem("cipherXHistory") || "[]");
+    if (!Array.isArray(history)) history = [];
+  } catch (error) {
+    history = [];
+  }
+
+  container.innerHTML = "";
+  if (!history.length) {
+    container.innerHTML = '<div class="hint">No operations saved yet.</div>';
+    return;
+  }
+
+  history.forEach(item => {
+    const entry = document.createElement("div");
+    entry.className = "history-entry";
+
+    const heading = document.createElement("strong");
+    heading.textContent = item.mode.toUpperCase();
+
+    const date = document.createElement("small");
+    date.textContent = item.date;
+
+    const input = document.createElement("p");
+    input.textContent = "Input: " + item.input;
+
+    const output = document.createElement("p");
+    output.textContent = "Output: " + item.output;
+
+    entry.append(heading, date, input, output);
+    container.appendChild(entry);
+  });
+}
+
+function clearHistory() {
+  if (!confirm("Clear all saved CipherX operations from this browser?")) return;
+  localStorage.removeItem("cipherXHistory");
+  renderHistory();
+}
+
+// BRUTE FORCE / KEYWORD DICTIONARY SIMULATION
+function decryptWithCandidate(ciphertext, candidateKey) {
+  const matrix = makeMatrix(candidateKey);
+  let result = "";
+
+  for (let i = 0; i < ciphertext.length; i += 2) {
+    const pair = transformPair(matrix, ciphertext[i], ciphertext[i + 1], "decrypt");
+    result += pair.first + pair.second;
+  }
+  return result;
+}
+
+function useLatestCipher() {
+  const value = latestCiphertext || (
+    currentMode === "encrypt" ? lastOutput : ""
+  );
+  if (!value) {
+    alert("Encrypt a message first, then use its ciphertext here.");
+    return;
+  }
+  document.getElementById("bruteCipher").value = value;
+}
+
+function runBruteForce() {
+  const cipher = cleanText(document.getElementById("bruteCipher").value);
+  const candidates = document.getElementById("candidateKeys").value
+    .split(/\r?\n/)
+    .map(key => cleanText(key))
+    .filter(Boolean);
+
+  const output = document.getElementById("bruteResults");
+  output.innerHTML = "";
+
+  if (!cipher || cipher.length % 2 !== 0) {
+    output.innerHTML = '<div class="error show">Enter a valid ciphertext containing an even number of letters.</div>';
+    return;
+  }
+  if (!candidates.length) {
+    output.innerHTML = '<div class="error show">Enter at least one candidate keyword.</div>';
+    return;
+  }
+
+  const uniqueCandidates = [...new Set(candidates)];
+  uniqueCandidates.forEach((key, index) => {
+    const plaintext = decryptWithCandidate(cipher, key);
+    const card = document.createElement("div");
+    card.className = "brute-result";
+
+    const title = document.createElement("strong");
+    title.textContent = `Attempt ${index + 1} — Keyword: ${key}`;
+
+    const result = document.createElement("div");
+    result.textContent = "Candidate plaintext: " + plaintext;
+
+    const note = document.createElement("div");
+    note.style.color = "var(--muted)";
+    note.textContent = "A trial result only; readability must be evaluated separately.";
+
+    card.append(title, result, note);
+    output.appendChild(card);
+  });
+}
+
+// INITIALIZE FEATURE PANELS
+document.addEventListener("DOMContentLoaded", () => {
+  renderHistory();
+});
+
+</script>
+
+</body>
+</html>
